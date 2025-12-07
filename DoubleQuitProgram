@@ -1,0 +1,325 @@
+// Iftikhar Khan
+// 07/12/25
+// VERSION 3
+// Player must answer questions where they start with some money. If they get it right they get double the amount, if not they get half the amount.
+
+import java.io.*;
+import java.util.Random;
+import java.util.Scanner;
+
+class QuestionList
+{
+    String [] questions;
+    String [] answers;
+    boolean [] used;
+    int length;
+}
+
+class Quiz2
+{
+    public static void main (String [] args) throws IOException
+    {
+        Option();
+         //Change this to a call to the method doing the work
+        return;
+    } // END main
+
+    // method that takes a question and formats it by outputting it and requesting the user to give an input
+    public static String InputString(String question)
+    {
+        Scanner scanner = new Scanner(System.in);
+
+        System.out.println(question);
+        return scanner.nextLine();
+    } // END InputString
+
+    public static int InputInteger(String question)
+    {
+        String string = InputString(question);
+        return Integer.parseInt(string);
+    } // END InputInteger
+
+    public static String GetQuestion(QuestionList list, int index)
+    {
+        return list.questions[index];
+    }
+
+    public static String GetAnswer(QuestionList list, int index)
+    {
+        return list.answers[index];
+    }
+
+    public static boolean GetUsed(QuestionList list, int index)
+    {
+        return list.used[index];
+    }
+
+    public static void SetUsed(QuestionList list, int index)
+    {
+        list.used[index] = true;
+        return;
+    }
+
+    // method that creates and initialises a new record
+    public static QuestionList CreateRecord(int length, String path) throws IOException
+    {
+        QuestionList list = new QuestionList();
+        list.questions = new String[length];
+        list.answers = new String[length];
+        list.used = new boolean[length];
+        list.length = length;
+
+        BufferedReader inputStream = new BufferedReader(new FileReader(path));
+
+        for (int i = 0; i < length; i++)
+        {
+            String string = inputStream.readLine();
+            String [] array = string.split(",");
+
+
+            list.questions[i] = array[0];
+            list.answers[i] = array[1];
+            list.used[i] = false;
+        }
+        inputStream.close();
+
+        return list;
+    } // END QuestionList
+
+    public static int FileLength (String path) throws IOException
+    {
+        BufferedReader inputStream = new BufferedReader (new FileReader(path));
+        int lines = 0;
+        while (inputStream.readLine() != null)
+        {
+            lines = lines + 1;
+        }
+        inputStream.close();
+    return lines;
+    } // END FileLength
+
+    // method that checks if a user input matches the line of a file
+
+    public static boolean FileLineCheck (String path, String input) throws IOException
+    {
+        String string = "";
+        BufferedReader inputStream = new BufferedReader (new FileReader(path));
+
+        while ((string = inputStream.readLine()) != null)
+        {
+            if (string.equals(input))
+            {
+                inputStream.close();
+                return true;
+            }
+        }
+            inputStream.close();
+            return false;
+        } // END FileLineCheck
+
+    public static void FilePrint(String path) throws IOException
+    {
+        BufferedReader inputStream = new BufferedReader (new FileReader(path));
+        String string = "";
+        while ((string = inputStream.readLine()) != null)
+        {
+
+            System.out.println(string);
+        }
+        inputStream.close();
+        return;
+    } // END FilePrint
+
+    public static void CreateFile(String path) throws IOException
+    {
+        PrintWriter outputStream = new PrintWriter (new PrintWriter (new FileWriter(path)));
+
+
+        String filename = path + ".txt";
+
+        int length = -1;
+        while (length < 1) {
+            length = InputInteger("Enter how many questions you want to include: ");
+
+            if (length < 1)
+            {
+                System.out.println("Please enter a number greater than 0.");
+            }
+        }
+
+        for (int i = 0; i < length; i++)
+        {
+            String question = InputString("Enter question " + (i+1) + ": ");
+            String answer = InputString("Enter answer " + (i+1) + ": ");
+
+            String line = question + "," + answer;
+            outputStream.println(line);
+        }
+        outputStream.close();
+
+        return;
+    } // END CreateFile
+
+    public static void AddFile (String name) throws IOException
+    {
+        final String QUESTIONPATH = "questionlist.txt";
+        PrintWriter outputStream = new PrintWriter (new PrintWriter (new FileWriter(QUESTIONPATH, true)));
+
+        outputStream.println(name);
+        outputStream.close();
+    } // END AddFile
+
+    public static int RandomNumber(int length)
+    {
+        Random random = new Random();
+        return random.nextInt(length);
+    } // END RandomNumber
+
+    // method that checks  if user input is the same as the answer and returns boolean
+    public static boolean Checker(String user_input, String answer)
+    {
+        if (user_input.equals(answer))
+        {
+            System.out.println("You are correct!");
+            return true;
+        }
+        else
+        {
+            System.out.println("You are incorrect.");
+            return false;
+        }
+    } // END Checker
+
+    // method doubles or halves the pot based on  boolean value
+    public static double Winnings (double og_winnings, boolean checker)
+    {
+        if (checker)
+        {
+            og_winnings = og_winnings * 2;
+        }
+        else
+        {
+            og_winnings = og_winnings / 2;
+        }
+        return og_winnings;
+    } // END Winnings
+
+    public static int RandomIndex (QuestionList list)
+    {
+        int index = RandomNumber(list.length);
+        while (GetUsed(list, index))
+        {
+            index = RandomNumber(list.length);
+        }
+        return index;
+    } // END RandomIndex
+
+    public static boolean QuestionCall(QuestionList list)
+    {
+        int index = RandomIndex(list);
+
+        String question = GetQuestion(list, index);
+        String answer = GetAnswer(list, index);
+        SetUsed(list, index);
+
+        String user_input = InputString(question);
+        return Checker(user_input.toLowerCase(), answer);
+    } // END QuestionCall
+
+    public static void Option () throws IOException
+    {
+        String user_input = "";
+        while (!user_input.equals("E")) {
+            user_input = InputString("Would you like to (C)reate a quiz, (P)lay a quiz option, (E)xit program: ");
+
+            if (user_input.equals("C")) {
+                OptionC();
+            } else if (user_input.equals("P")) {
+                OptionP();
+            } else if (!user_input.equals("E")){
+                System.out.println("Incorrect option Please try again.");
+            }
+        }
+        return;
+    } // END Option
+
+    public static void OptionC() throws IOException
+    {
+        final String QUESTIONPATH = "questionlist.txt";
+        System.out.println("Listed below are question genres already created.");
+        FilePrint(QUESTIONPATH);
+        String input = "";
+
+        while (FileLineCheck(QUESTIONPATH, input) || input.equals(""))
+        {
+            input = InputString("Please enter a genre to create: ");
+
+            if (FileLineCheck(QUESTIONPATH, input))
+            {
+                System.out.println("Genre already exists. Please enter again.");
+            }
+            else if (input.equals(""))
+            {
+                System.out.println("Incorrect input. Please enter again.");
+            }
+        }
+        AddFile(input);
+        String path = input + ".txt";
+        CreateFile(path);
+
+        return;
+    } // END OptionC
+
+    public static void OptionP() throws IOException
+    {
+        final String QUESTIONPATH = "questionlist.txt";
+        System.out.println("Listed below are question genres already created.");
+        FilePrint(QUESTIONPATH);
+        String input = "";
+
+
+        while (! FileLineCheck(QUESTIONPATH, input))
+        {
+            input = InputString("Please enter a genre to play: ").toLowerCase();
+
+            if (! FileLineCheck(QUESTIONPATH, input))
+            {
+                System.out.println("Incorrect option. Please try again.");
+            }
+        }
+        String path = input + ".txt";
+        QuizCall(path);
+
+        return;
+    } // END OptionP
+
+    // method that completes all logical operations by referencing previous methods
+    public static void QuizCall(String path) throws IOException
+    {
+        double pot = 500;
+        final int ARRAYLENGTH = FileLength(path);
+
+        QuestionList list = CreateRecord(ARRAYLENGTH, path);
+
+        int QUESTIONAMOUNT = -1;
+        while ((QUESTIONAMOUNT < 0) || (QUESTIONAMOUNT > ARRAYLENGTH)) {
+            QUESTIONAMOUNT = InputInteger("Enter amount of questions upto " + ARRAYLENGTH + ": ");
+        }
+
+
+        for (int position = 0; (position < QUESTIONAMOUNT) && (position < ARRAYLENGTH); position++)
+        {
+            boolean checker = QuestionCall(list);
+            pot = Winnings(pot, checker);
+
+            System.out.println("You now have " + pot + " points.");
+
+        }
+
+        System.out.println("You have completed all the questions.");
+        System.out.println("Your total score is " + pot  + ".");
+
+
+    }// END QuizCall
+
+} // END class name
